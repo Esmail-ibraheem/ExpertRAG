@@ -107,8 +107,14 @@ async def generate_response(query: ExpertRAGQuery):
             fusion_mode=query.fusion,
             max_steps=query.max_steps
         )
-        return response.to_dict()
+        
+        # Convert response to dict and handle numpy types
+        response_dict = response.to_dict()
+        clean_response = numpy_to_python(response_dict)
+        
+        return JSONResponse(content=clean_response)
     except Exception as e:
+        logger.error(f"Generation failed: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Generation failed: {str(e)}")
 
 @api_router.post("/expertrag/bulk-generate")
