@@ -42,7 +42,12 @@ class RetrievalResult:
     snippet: str
     
     def to_dict(self) -> Dict:
-        return asdict(self)
+        """Convert to dictionary with safe float conversion"""
+        result = asdict(self)
+        # Convert numpy float32 to regular float
+        if isinstance(result.get('score'), np.floating):
+            result['score'] = float(result['score'])
+        return result
 
 
 class VectorRetriever:
