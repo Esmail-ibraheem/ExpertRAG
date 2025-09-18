@@ -149,8 +149,10 @@ async def get_system_stats():
     """Get system statistics and metrics"""
     try:
         stats = expertrag_system.get_stats()
-        return stats
+        clean_stats = numpy_to_python(stats)
+        return JSONResponse(content=clean_stats)
     except Exception as e:
+        logger.error(f"Stats retrieval failed: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Stats retrieval failed: {str(e)}")
 
 @api_router.get("/expertrag/demo-queries")
