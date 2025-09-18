@@ -4,12 +4,26 @@ Orchestrates gating, retrieval, fusion, and generation
 """
 
 import time
+import json
+import numpy as np
 from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass, asdict
 from .gating import GatingNetwork, create_gating_network
 from .retrieval import VectorRetriever, create_retriever, create_sample_knowledge_base
 from .fusion import ContextFuser, create_fuser
 from .generator import MockGenerator, create_generator
+
+
+class NumpyEncoder(json.JSONEncoder):
+    """Custom JSON encoder for numpy types"""
+    def default(self, obj):
+        if isinstance(obj, np.integer):
+            return int(obj)
+        elif isinstance(obj, np.floating):
+            return float(obj)
+        elif isinstance(obj, np.ndarray):
+            return obj.tolist()
+        return super().default(obj)
 
 
 @dataclass
